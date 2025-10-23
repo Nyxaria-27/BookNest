@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->enum('status', ['pending', 'processed', 'shipped', 'completed'])->default('pending');
+            $table->enum('status', ['pending', 'completed'])->default('pending');
             $table->string('address')->nullable();
             $table->string('payment_method')->default('COD');
             $table->integer('total_price')->default(0);

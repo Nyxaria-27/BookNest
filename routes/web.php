@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\{
     BookController,
     CartController,
@@ -10,23 +11,13 @@ use App\Http\Controllers\{
     OrderController,
     UserController,
     ContactController,
-    WishlistController,
     ReportController,
     CategoryController,
-    AdminInfoController
-
 };
-use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\CheckRole;
-use App\Http\Middleware\RedirectIfAuthenticated;
-
-Route::middleware(['auth'])->group(function () {
-    Route::get('/admin/dashboard', [UserController::class, 'admin'])->name('admin.dashboard');
-    Route::get('/user/dashboard', [UserController::class, 'index'])->name('user.dashboard');
-});
 
 // 🌐 Halaman umum
-Route::get('/', [BookController::class, 'index'])->name('home');
+// Route::get('/', [BookController::class, 'index'])->name('home');
 Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');
 
 // 📃 Tentang & Kontak
@@ -44,8 +35,6 @@ Route::middleware('auth')->group(function () {
         // User Book
         Route::get('/dashboard', [UserController::class, 'index'])->name('user.dashboard');
         Route::get('/books/{id}', [BookController::class, 'show'])->name('user.books.show');
-        Route::post('/wishlist/{book}', [WishlistController::class, 'store'])->name('wishlist.store');
-        Route::get('/wishlist', [WishlistController::class, 'index'])->name('user.wishlist');
 
         // 🛒 Cart
         Route::get('/cart', [CartController::class, 'index'])->name('user.cart.index');
@@ -73,15 +62,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/contact', [ContactController::class, 'store'])->name('user.contact.store');
 
         //struk pdf
-        Route::get('/orders/{id}/invoice', action: [ReportController::class, 'generateInvoice'])->name('orders.invoice');
-
-        //Info user
-        Route::get('user/info', function () {
-            $info = \App\Models\Info::first();
-            return view('user.info.show', compact('info'));
-        })->name('user.info.show');
+        // Route::get('/orders/{id}/invoice', action: [ReportController::class, 'generateInvoice'])->name('orders.invoice');
     });
     Route::middleware([CheckRole::class . ':admin'])->group(function () {
+        Route::get('/admin/dashboard', [UserController::class, 'admin'])->name('admin.dashboard');
 
         // 📚 CRUD Buku
         Route::get('admin/books', [BookController::class, 'adminIndex'])->name('admin.books.index');
@@ -114,6 +98,7 @@ Route::middleware('auth')->group(function () {
 
         // ✉️ Order History
         Route::get('admin/orders', [OrderController::class, 'adminIndex'])->name('admin.orders.index');
+        Route::get('admin/orders/user/{user}', [OrderController::class, 'adminUserShow'])->name('admin.orders.userIndex');
         Route::get('admin/orders/{id}', [OrderController::class, 'adminShow'])->name('admin.orders.show');
         Route::put('admin/orders/{id}/status', [OrderController::class, 'adminUpdateStatus'])->name('admin.orders.updateStatus');
 
@@ -122,20 +107,36 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/contacts/{id}', [ContactController::class, 'adminShow'])->name('admin.contacts.show');
         Route::post('/admin/contacts/{id}/reply', [ContactController::class, 'adminReply'])->name('admin.contacts.reply');
 
-        Route::get('/orders/{id}/invoice', action: [ReportController::class, 'generateInvoice'])->name('orders.invoice');
+        // Route::get('/orders/{id}/invoice', action: [ReportController::class, 'generateInvoice'])->name('orders.invoice');
 
-        //laporan admin
-        Route::get('/admin/reports/orders', [ReportController::class, 'generateOrdersReport'])->name('admin.reports.orders');
+        // //laporan admin
+        // Route::get('/admin/reports/orders', [ReportController::class, 'generateOrdersReport'])->name('admin.reports.orders');
 
-        //Edit Info
-        Route::get('admin/info/edit', [AdminInfoController::class, 'edit'])->name('admin.info.edit');
-        Route::put('admin/info/update', [AdminInfoController::class, 'update'])->name('admin.info.update');
+        //Edit About
+        Route::get('about/edit', [AboutController::class, 'edit'])->name('admin.about.edit');
+        Route::put('about', [AboutController::class, 'update'])->name('about.update');
     });
+    Route::get('/notifications/unread-count', function () {
+        return auth()->user()->unreadNotifications()->count();
+    })->name('notifications.unread_count');
+
+    Route::get('/notifications/list', function () {
+        return auth()->user()->notifications()->latest()->paginate(10);
+    })->name('notifications.list');
+
+    Route::post('/notifications/{id}/read', function ($id) {
+        $n = auth()->user()->notifications()->where('id', $id)->first();
+        if ($n) $n->markAsRead();
+        return response()->json(['ok' => true]);
+    })->name('notifications.read');
+
+    Route::post('/notifications/read-all', function () {
+        auth()->user()->unreadNotifications->markAsRead();
+        return response()->json(['ok' => true]);
+    })->name('notifications.read_all');
 });
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('welcome');
+Route::get('/', [UserController::class, 'welcome'])->name('welcome');
 
 // Route::get('/dashboard', function () {
 //     return view('dashboard');

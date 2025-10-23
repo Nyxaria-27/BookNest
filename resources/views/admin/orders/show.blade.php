@@ -18,8 +18,6 @@
             <select name="status" onchange="this.form.submit()"
                 class="border rounded px-2 py-1 text-sm">
                 <option value="pending" {{ $order->status=='pending' ? 'selected':'' }}>Pending</option>
-                <option value="processed" {{ $order->status=='processed' ? 'selected':'' }}>Processed</option>
-                <option value="shipped" {{ $order->status=='shipped' ? 'selected':'' }}>Shipped</option>
                 <option value="completed" {{ $order->status=='completed' ? 'selected':'' }}>Completed</option>
             </select>
         </form>
@@ -52,10 +50,7 @@
         <strong>Total: Rp {{ number_format($order->total_price, 0, ',', '.') }}</strong>
     </div>
 
-    <a href="{{ route('orders.invoice', $order->id) }}"
-        class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">
-        Download Invoice
-    </a>
+
 
 </div>
 @endsection

@@ -37,8 +37,5 @@ class Book extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function wishedBy()
-    {
-        return $this->belongsToMany(User::class, 'wishlists')->withTimestamps();
-    }
+    
 }

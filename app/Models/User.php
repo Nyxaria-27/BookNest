@@ -75,8 +75,5 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    public function wishlist()
-    {
-        return $this->belongsToMany(Book::class, 'wishlists')->withTimestamps();
-    }
+
 }

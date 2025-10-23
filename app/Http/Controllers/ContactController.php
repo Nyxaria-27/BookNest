@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Contact;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use App\Notifications\AdminReplyForUser;
+use App\Notifications\NewContactForAdmin;;
 
 class ContactController extends Controller
 {
@@ -23,23 +26,27 @@ class ContactController extends Controller
             'message' => 'required|string',
         ]);
 
-        // Cek apakah user sudah punya pesan
         $contact = Contact::where('user_id', Auth::id())->first();
 
         if ($contact) {
-            // Update pesan lama
             $contact->update([
                 'subject' => $request->subject,
                 'message' => $contact->message . "\n\n--- Update " . now()->format('d M Y H:i') . " ---\n" . $request->message,
-                'status' => 'open', // otomatis open lagi kalau update
+                'status' => 'open',
             ]);
         } else {
-            // Buat pesan baru
-            Contact::create([
+            $contact = Contact::create([
                 'user_id' => Auth::id(),
                 'subject' => $request->subject,
                 'message' => $request->message,
+                'status' => 'open',
             ]);
+        }
+
+        // Kirim notifikasi ke semua admin
+        $admins = User::where('role', 'admin')->get();
+        foreach ($admins as $admin) {
+            $admin->notify(new NewContactForAdmin($contact));
         }
 
         return redirect()->route('user.contact.index')->with('success', 'Pesan berhasil dikirim!');
@@ -47,7 +54,7 @@ class ContactController extends Controller
 
     public function adminIndex()
     {
-        $contacts = Contact::with('user')->latest('updated_at')->get();
+        $contacts = Contact::with('user')->latest('updated_at')->paginate(10)->withQueryString();
         return view('admin.contacts.index', compact('contacts'));
     }
 
@@ -56,6 +63,7 @@ class ContactController extends Controller
         $contact = Contact::with('user')->findOrFail($id);
         return view('admin.contacts.show', compact('contact'));
     }
+
 
     public function adminReply(Request $request, $id)
     {
@@ -68,6 +76,11 @@ class ContactController extends Controller
             'admin_reply' => $contact->admin_reply . "\n\n--- Reply " . now()->format('d M Y H:i') . " ---\n" . $request->admin_reply,
             'status' => 'replied',
         ]);
+
+        // Kirim notifikasi ke user pemilik contact
+        if ($contact->user) {
+            $contact->user->notify(new AdminReplyForUser($contact));
+        }
 
         return redirect()->route('admin.contacts.show', $id)->with('success', 'Balasan terkirim!');
     }

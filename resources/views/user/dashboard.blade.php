@@ -205,26 +205,6 @@
                                     shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-500 
                                     relative group-hover:border-orange-200">
 
-                            <!-- Wishlist Button -->
-                            <form action="{{ route('wishlist.store', $book->id) }}" method="POST"
-                                class="absolute top-4 right-4 z-10">
-                                @csrf
-                                <button type="submit"
-                                    class="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full 
-                                               flex items-center justify-center shadow-lg hover:shadow-xl 
-                                               transform hover:scale-110 transition-all duration-300 
-                                               border border-white/50 hover:border-red-200">
-                                    @if(auth()->check() && auth()->user()->wishlist->contains($book->id))
-                                    <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
-                                    </svg>
-                                    @else
-                                    <svg class="w-5 h-5 text-gray-400 hover:text-red-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                                    </svg>
-                                    @endif
-                                </button>
-                            </form>
 
                             <!-- Book Cover -->
                             <div class="relative overflow-hidden bg-gradient-to-br from-gray-200 to-gray-300">

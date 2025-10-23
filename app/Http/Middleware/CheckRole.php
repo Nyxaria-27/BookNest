@@ -6,20 +6,22 @@ use Closure;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+
 class CheckRole
 {
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        // pastikan user sudah login
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
+        if (!Auth::check()) {
+        return redirect()->route('login');
+    }
 
-        // cek apakah role user sesuai dengan yang diizinkan
-        if (!in_array(auth()->user()->role, $roles)) {
-            abort(403, 'Unauthorized.');
-        }
+    $user = Auth::user();
 
-        return $next($request);
+    if (!in_array($user->role, $roles)) {
+        abort(Response::HTTP_FORBIDDEN, 'Unauthorized action.');
+    }
+
+    return $next($request);
+
     }
 }

@@ -14,7 +14,7 @@
     </div>
     @endif
     {{-- Tambahan kontak langsung --}}
-    <div class="mt-12 space-y-6">
+    <!-- <div class="mt-12 space-y-6">
         <h3 class="text-xl font-semibold text-black">Atau hubungi langsung:</h3>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -35,7 +35,7 @@
                 <p class="text-sm text-blue-700 mt-1 text-center">Kirim pertanyaan melalui email resmi</p>
             </a>
         </div>
-    </div>
+    </div> -->
 
     {{-- Form --}}
     <form action="{{ route('user.contact.store') }}" method="POST"
@@ -56,7 +56,7 @@
         </div>
 
         <button type="submit"
-            class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-black font-semibold shadow-lg shadow-blue-500/20 transition">
+            class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-lg shadow-blue-500/20 transition">
             Send
         </button>
     </form>

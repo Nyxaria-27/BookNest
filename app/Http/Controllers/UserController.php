@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\User;
+use App\Models\About;
 use App\Models\Order;
 use App\Models\Category;
 use Illuminate\Http\Request;
@@ -11,6 +12,14 @@ use App\Http\Controllers\Controller;
 
 class UserController extends Controller
 {
+    public function welcome()
+    {
+        $books = Book::latest()->take(8)->get();
+        $about = About::first();
+
+        return view('welcome', compact('books', 'about'));
+    }
+
     public function index(Request $request)
     {
         $query = Book::query();
@@ -79,7 +88,9 @@ class UserController extends Controller
 
     public function adminIndex()
     {
-        $users = User::where('role', 'user')->latest()->paginate(10);
+        $users = User::withCount('orders')
+                     ->orderBy('orders_count', 'desc')
+                     ->paginate(15);
         return view('admin.users.index', compact('users'));
     }
 }

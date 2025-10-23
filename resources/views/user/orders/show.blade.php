@@ -41,10 +41,7 @@
         </table>
     </div>
 
-    <a href="{{ route('orders.invoice', $order->id) }}"
-        class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">
-        Download Invoice
-    </a>
+
 
 </div>
 @endsection
